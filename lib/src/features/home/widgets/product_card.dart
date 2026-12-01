@@ -24,10 +24,22 @@ class ProductCard extends StatelessWidget {
   static const double _cardRadius = 24;
   static const double _notchRadius = 22;
 
+  void _addToCart(BuildContext context) {
+    cartViewModel.addToCart(product);
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text('${product.name} adicionado ao carrinho'),
+          duration: const Duration(seconds: 1),
+        ),
+      );
+  }
+
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: () => cartViewModel.addToCart(product),
+      onTap: () => _addToCart(context),
       child: AspectRatio(
         aspectRatio: 0.85,
         child: Stack(
@@ -57,13 +69,25 @@ class ProductCard extends StatelessWidget {
                           ? Image.network(
                               product.imageUrl,
                               fit: BoxFit.cover,
+                              loadingBuilder: (context, child, progress) => progress == null
+                                  ? child
+                                  : const ColoredBox(
+                                      color: Color(0xFFEDEDED),
+                                      child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
+                                    ),
                               errorBuilder: (context, error, stackTrace) => const ColoredBox(
                                 color: Color(0xFFEDEDED),
                                 child: Center(
-                                  child: Icon(
-                                    Icons.broken_image,
-                                    size: 40,
-                                    color: Colors.grey,
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(Icons.image_not_supported_outlined, size: 40, color: Colors.grey),
+                                      SizedBox(height: 4),
+                                      Text(
+                                        'Imagem indisponível',
+                                        style: TextStyle(color: Colors.grey, fontSize: 11),
+                                      ),
+                                    ],
                                   ),
                                 ),
                               ),
@@ -128,6 +152,31 @@ class ProductCard extends StatelessWidget {
               ),
             ),
             Positioned(
+              top: 4,
+              left: 4,
+              child: Tooltip(
+                message: product.isFavorite
+                    ? 'Remover ${product.name} dos favoritos'
+                    : 'Adicionar ${product.name} aos favoritos',
+                child: Material(
+                  color: Colors.black.withValues(alpha: 0.35),
+                  shape: const CircleBorder(),
+                  child: InkWell(
+                    customBorder: const CircleBorder(),
+                    onTap: () => productViewModel.toggleFavorite(product.id),
+                    child: Padding(
+                      padding: const EdgeInsets.all(8),
+                      child: Icon(
+                        product.isFavorite ? Icons.favorite : Icons.favorite_border,
+                        color: product.isFavorite ? Colors.redAccent : Colors.white,
+                        size: 20,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            Positioned(
               top: 0,
               right: 0,
               child: Material(
@@ -137,7 +186,7 @@ class ProductCard extends StatelessWidget {
                   topRight: Radius.circular(_notchRadius),
                 ),
                 child: InkWell(
-                  onTap: () => cartViewModel.addToCart(product),
+                  onTap: () => _addToCart(context),
                   hoverColor: Theme.of(
                     context,
                   ).colorScheme.primary.withValues(blue: 0.7),
@@ -145,14 +194,17 @@ class ProductCard extends StatelessWidget {
                     bottomLeft: Radius.circular(_notchRadius),
                     topRight: Radius.circular(_notchRadius),
                   ),
-                  child: SizedBox(
-                    width: _notchRadius * 2,
-                    height: _notchRadius * 2,
-                    child: Center(
-                      child: Icon(
-                        Icons.add,
-                        color: Theme.of(context).colorScheme.onPrimary,
-                        size: 18,
+                  child: Tooltip(
+                    message: 'Adicionar ${product.name} ao carrinho',
+                    child: SizedBox(
+                      width: _notchRadius * 2,
+                      height: _notchRadius * 2,
+                      child: Center(
+                        child: Icon(
+                          Icons.add,
+                          color: Theme.of(context).colorScheme.onPrimary,
+                          size: 18,
+                        ),
                       ),
                     ),
                   ),
