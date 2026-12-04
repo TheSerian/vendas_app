@@ -1,5 +1,6 @@
 import 'package:provider/provider.dart';
 import 'package:provider/single_child_widget.dart';
+import 'package:vendas_app/src/application/ui/theme_controller.dart';
 import 'package:vendas_app/src/data/datasources/local/category/category_memory_local_datasource.dart';
 import 'package:vendas_app/src/data/datasources/local/client/client_memory_local_datasource.dart';
 import 'package:vendas_app/src/data/datasources/local/order/order_memory_local_datasource.dart';
@@ -28,6 +29,9 @@ List<SingleChildWidget> get appProviders {
   final categoryRepository = CategoryRepositoryImpl(categoryDatasource);
 
   return [
+    ChangeNotifierProvider(
+      create: (_) => ThemeController(),
+    ),
     ChangeNotifierProvider(
       create: (_) => ClientViewModel(clientRepository)..loadClients(),
     ),
