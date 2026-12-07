@@ -34,4 +34,24 @@ class ProductModel {
       isFavorite: isFavorite ?? this.isFavorite,
     );
   }
+
+  Map<String, dynamic> toMap() => {
+        'id': id,
+        'name': name,
+        'price': price,
+        'image_url': imageUrl,
+        'category': category,
+        'is_favorite': isFavorite ? 1 : 0,
+      };
+
+  factory ProductModel.fromMap(Map<String, dynamic> map) {
+    return ProductModel(
+      id: map['id'] as String,
+      name: map['name'] as String,
+      price: (map['price'] as num).toDouble(),
+      imageUrl: map['image_url'] as String,
+      category: map['category'] as String? ?? 'Geral',
+      isFavorite: (map['is_favorite'] as int? ?? 0) == 1,
+    );
+  }
 }
